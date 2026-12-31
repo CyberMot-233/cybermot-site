@@ -34,7 +34,10 @@ export async function generateStaticParams() {
   const filenames = fs.readdirSync(chattersDirectory);
   return filenames
     .filter((name) => name.endsWith('.md'))
-    .filter((name) => matter(fs.readFileSync(path.join(chattersDirectory, name), 'utf8')).data.draft !== true)
+    .filter((name) => {
+      const { data } = matter(fs.readFileSync(path.join(chattersDirectory, name), 'utf8'));
+      return data.draft !== true && data.published !== false;
+    })
     .map((name) => ({
       slug: name.replace(/\.md$/, ''),
     }));
@@ -50,8 +53,9 @@ async function getChatterData(slug: string) {
     notFound();
   }
 
-  let { data, content } = matter(fileContents);
-  if (data.draft === true) notFound();
+  const { data, content: source } = matter(fileContents);
+  if (data.draft === true || data.published === false) notFound();
+  let content = source;
 
   // ==========================================
   // 🌟 前台渲染清洗区：终极防吞换行 + 安全保护补丁！（从 Post 完美移植）
@@ -92,7 +96,6 @@ async function getChatterData(slug: string) {
     .use(remarkGfm)
     .use(remarkMath)
     .use(remarkRehype, { allowDangerousHtml: true })
-    // @ts-ignore
     .use(rehypeHighlight, {
       detect: true,
       ignoreMissing: true,
@@ -116,14 +119,13 @@ async function getChatterData(slug: string) {
 function getRecentChatters(currentSlug: string) {
   const chattersDirectory = path.join(process.cwd(), 'chatters');
   let fileNames: string[] = [];
-  try { fileNames = fs.readdirSync(chattersDirectory).filter(f => f.endsWith('.md')); } catch(e) {}
-  if (!fileNames) return [];
+  try { fileNames = fs.readdirSync(chattersDirectory).filter(f => f.endsWith('.md')); } catch { return []; }
 
   return fileNames.map(f => {
     const s = f.replace(/\.md$/, '');
     const c = fs.readFileSync(path.join(chattersDirectory, f), 'utf8');
     const { data } = matter(c);
-    return { slug: s, title: data.title || '碎片记录', date: data.date || '1970-01-01', draft: data.draft === true };
+    return { slug: s, title: data.title || '碎片记录', date: data.date || '1970-01-01', draft: data.draft === true || data.published === false };
   }).filter(p => !p.draft && p.slug !== currentSlug)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);

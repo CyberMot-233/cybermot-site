@@ -5,7 +5,7 @@ export const siteConfig = {
   title: "CyberMot · 赛博刹那",
   authorName: "赛博刹那",
   englishName: "CyberMot",
-  siteUrl: "https://bomber.asia",
+  siteUrl: "https://cybermot.bomber.asia",
   bio: "一位酷爱逆向解包游戏资源的动画人，也是 CS2zeMapper，擅长制作皮肤模型，爱好二次元。",
   navTitle: "CyberMot",
   navSuffix: "/",
@@ -98,7 +98,14 @@ export const siteConfig = {
     maxOutputTokens: 150,
     temperature: 0.85
   },
-  friendLinkApplyFormat: "名称：赛博刹那 / CyberMot\n简介：一位酷爱逆向解包游戏资源的动画人，也是 CS2zeMapper，擅长制作皮肤模型，爱好二次元。\n链接：https://bomber.asia\n头像：https://bomber.asia/images/avatar.jpg",
+  get friendLinkApplyFormat(): string {
+    return [
+      `名称：${this.authorName} / ${this.englishName}`,
+      `简介：${this.bio}`,
+      `链接：${this.siteUrl}`,
+      `头像：${new URL(this.avatarUrl, this.siteUrl).href}`,
+    ].join('\n');
+  },
   enableLevelSystem: false
 };
 

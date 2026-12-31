@@ -28,7 +28,7 @@ function contentEntries(directory: 'posts' | 'chatters', route: string): Metadat
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.siteUrl.replace(/\/+$/, '');
-  const pages = ['', '/blog', '/search', '/moments', '/timeline', '/projects', '/photowall', '/music', '/chatter', '/about', '/friends', '/tree'];
+  const pages = ['', '/blog', '/search', '/moments', '/timeline', '/projects', '/photowall', '/music', '/chatter', '/about', '/friends', '/tree', '/toolbox', '/news'];
   return [
     ...pages.map((page) => ({ url: `${base}${page || '/'}` })),
     ...contentEntries('posts', 'posts'),

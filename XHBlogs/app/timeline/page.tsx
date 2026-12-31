@@ -9,13 +9,16 @@ import TimelineClient from '../../components/TimelineClient';
 import { ToastProvider } from '../../components/ToastProvider';
 
 export const metadata = {
-  title: "归档与探索 | " + siteConfig.title,
+  title: "归档与探索",
 };
 
 export default function Timeline() {
   const postsDirectory = path.join(process.cwd(), 'posts');
-  let posts: any[] = [];
-  let tagCounts: Record<string, number> = {};
+  const posts: {
+    slug: string; title: string; date: string; description: string;
+    tags: string[]; cover: string; readingMinutes: number;
+  }[] = [];
+  const tagCounts: Record<string, number> = {};
 
   try {
     if (fs.existsSync(postsDirectory)) {
@@ -27,7 +30,7 @@ export default function Timeline() {
 
         const fileContents = fs.readFileSync(fullPath, 'utf8');
         const { data, content } = matter(fileContents);
-        if (data.draft === true) return;
+        if (data.draft === true || data.published === false) return;
 
         const postTags = data.tags && Array.isArray(data.tags) ? data.tags : ['未分类'];
 

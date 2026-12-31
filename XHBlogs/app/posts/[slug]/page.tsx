@@ -37,7 +37,10 @@ export async function generateStaticParams() {
 
   return filenames
     .filter((name) => name.endsWith('.md'))
-    .filter((name) => matter(fs.readFileSync(path.join(postsDirectory, name), 'utf8')).data.draft !== true)
+    .filter((name) => {
+      const { data } = matter(fs.readFileSync(path.join(postsDirectory, name), 'utf8'));
+      return data.draft !== true && data.published !== false;
+    })
     .map((name) => ({
       slug: name.replace(/\.md$/, ''),
     }));
@@ -79,8 +82,9 @@ async function getPostData(slug: string) {
   } catch {
     notFound();
   }
-  let { data, content } = matter(fileContents);
-  if (data.draft === true) notFound();
+  const { data, content: source } = matter(fileContents);
+  if (data.draft === true || data.published === false) notFound();
+  let content = source;
 
   // ==========================================
   // 🌟 前台渲染清洗区：终极防吞换行补丁！
@@ -116,7 +120,6 @@ async function getPostData(slug: string) {
     // 🌟 allowDangerousHtml 必须开启，这样上面生成的 <br/> 才能顺利通过变成真正的换行！
     .use(remarkRehype, { allowDangerousHtml: true })
     // 🌟 核心升级：开启代码语言自动侦测，并限制白名单，大幅提高 C++ 和常用语言的猜中率！
-    // @ts-ignore
     .use(rehypeHighlight, {
       detect: true,
       ignoreMissing: true,
@@ -140,13 +143,12 @@ async function getPostData(slug: string) {
 function getRecentPosts(currentSlug: string) {
   const postsDirectory = path.join(process.cwd(), 'posts');
   let fileNames: string[] = [];
-  try { fileNames = fs.readdirSync(postsDirectory).filter(f => f.endsWith('.md')); } catch(e) {}
-  if (!fileNames) return [];
+  try { fileNames = fs.readdirSync(postsDirectory).filter(f => f.endsWith('.md')); } catch { return []; }
   return fileNames.map(f => {
     const s = f.replace(/\.md$/, '');
     const c = fs.readFileSync(path.join(postsDirectory, f), 'utf8');
     const { data } = matter(c);
-    return { slug: s, title: data.title || '无标题', date: data.date, draft: data.draft === true };
+    return { slug: s, title: data.title || '无标题', date: data.date, draft: data.draft === true || data.published === false };
   }).filter(p => !p.draft && p.slug !== currentSlug)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);

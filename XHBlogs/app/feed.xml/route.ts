@@ -24,7 +24,7 @@ export function GET() {
     .filter((file) => file.isFile() && file.name.endsWith('.md'))
     .flatMap((file) => {
       const { data, content } = matter(fs.readFileSync(path.join(directory, file.name), 'utf8'));
-      if (data.draft === true) return [];
+      if (data.draft === true || data.published === false) return [];
       const published = data.date ? new Date(data.date) : undefined;
       return [{
         title: String(data.title || file.name.slice(0, -3)),

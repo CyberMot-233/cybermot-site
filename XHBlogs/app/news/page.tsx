@@ -2,10 +2,9 @@ import Navbar from '../../components/Navbar';
 import PageTransition from '../../components/PageTransition';
 import NewsBoard from '../../components/NewsBoard';
 import { fetchAllNews } from '../../lib/news';
-import { siteConfig } from '../../siteConfig';
 
 export const metadata = {
-  title: '新闻 | ' + siteConfig.title,
+  title: '新闻',
   description: '实时聚合的 AI 与全行业热点：模型、产品、行业、论文、教程、科技与中文社区。',
 };
 

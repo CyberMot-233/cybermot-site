@@ -1,186 +1,118 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
-import { motion, type Variants } from 'framer-motion';
-import BackButton from '../../components/BackButton';
-import { friendsData } from '../../data/friends';
-import Comments from '../../components/Comments';
-import { siteConfig } from '../../siteConfig'; // 🌟 引入刚刚更新的全局配置文件
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, Copy, MailPlus } from 'lucide-react';
+import { friendsData, inspirations, type Friend } from '../../data/friends';
 import commentsConfig from '../../data/comments.json';
+import CommentSection from '../../components/CommentSection';
+import { siteConfig } from '../../siteConfig';
+import styles from './friends.module.css';
 
-// Framer Motion 动画变体：交错子元素
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 } // 每张卡片延迟 0.15 秒出现
-  }
-};
+function FriendLink({ friend }: { friend: Friend }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <a href={friend.url} target="_blank" rel="noopener noreferrer" className={styles.friend}>
+      <span style={{ backgroundColor: friend.themeColor }}>
+        {friend.avatar && !broken
+          ? <Image src={friend.avatar} alt="" width={56} height={56} unoptimized onError={() => setBroken(true)} />
+          : friend.name.charAt(0)}
+      </span>
+      <div><h3>{friend.name}</h3><p>{friend.description}</p></div>
+      <ArrowUpRight size={19} />
+    </a>
+  );
+}
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30, scale: 0.9 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 300, damping: 24 } }
-};
+function Postcard() {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const text = useRef<HTMLPreElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-export default function FriendsBoard() {
-  // 🌟 控制复制按钮的状态
-  const [isCopied, setIsCopied] = useState(false);
-  const [copyError, setCopyError] = useState('');
-  const commentsEnabled = Boolean(commentsConfig.enabled && commentsConfig.repo && commentsConfig.repoId && commentsConfig.categoryId);
-
-  // 🌟 直接从 siteConfig 读取申请格式
-  const applyFormat = siteConfig.friendLinkApplyFormat;
-
-  const handleCopy = async () => {
+  async function copy() {
+    window.clearTimeout(timer.current);
     try {
-      await navigator.clipboard.writeText(applyFormat);
-      setIsCopied(true);
-      setCopyError('');
-      setTimeout(() => setIsCopied(false), 2000);
+      await navigator.clipboard.writeText(siteConfig.friendLinkApplyFormat);
+      setStatus('copied');
+      timer.current = window.setTimeout(() => setStatus('idle'), 2400);
     } catch {
-      setCopyError('复制失败，可以直接选中下方文字手动复制。');
+      if (text.current) {
+        const range = document.createRange();
+        range.selectNodeContents(text.current);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      setStatus('manual');
     }
-  };
+  }
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3 sm:px-10 py-6 md:py-10 relative z-10 scroll-smooth mt-20 md:mt-10">
-
-      {/* 顶部导航与标题 */}
-      <div className="mb-8 md:mb-12 flex flex-col items-center md:items-start">
-        <div className="w-full flex justify-start mb-4 md:mb-6">
-          <BackButton />
-        </div>
-        <div className="text-center md:text-left w-full px-2 md:px-0">
-          <h1 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white mb-2 md:mb-4 tracking-widest drop-shadow-sm uppercase">
-            云端引力
-          </h1>
-          <p className="text-xs md:text-base text-slate-600 dark:text-slate-400 font-serif">
-            那些散落在赛博宇宙各处的有趣灵魂与神经节点。
-          </p>
+    <article className={styles.card} aria-labelledby="contact-card">
+      <div className={styles.cardTop}>
+        <div><span>FROM · CYBERMOT</span><h3 id="contact-card">本站名片</h3></div>
+        <div className={styles.stamp}>
+          <Image src={siteConfig.avatarUrl} alt="" width={58} height={58} />
+          <svg viewBox="0 0 76 36" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            {[0, 9, 18].map(y => <path key={y} transform={`translate(0 ${y})`} d="M0 11Q9 4 18 10T37 10T56 10T75 10" />)}
+          </svg>
         </div>
       </div>
+      <pre ref={text}>{siteConfig.friendLinkApplyFormat}</pre>
+      <button onClick={copy} aria-label="复制本站资料">
+        {status === 'copied' ? <Check size={16} /> : <Copy size={16} />}
+        {status === 'copied' ? '已复制' : '复制本站资料'}
+      </button>
+      <span role="status">{status === 'manual' ? '请手动复制选中的资料。' : status === 'copied' ? '本站资料已复制。' : ''}</span>
+    </article>
+  );
+}
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6"
-      >
-        {friendsData.map((friend) => (
-          <motion.div key={friend.id} variants={itemVariants} className="h-full">
-            <a
-              href={friend.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block h-full rounded-2xl md:rounded-3xl bg-white/60 dark:bg-slate-800/50 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg md:shadow-xl overflow-hidden transition-all duration-500 hover:-translate-y-1 md:hover:-translate-y-2 hover:scale-[1.02] group relative p-3 md:p-6"
-            >
-              {/* 卡片底部的动态光晕 */}
-              <div
-                className="absolute -bottom-10 -right-10 w-24 h-24 md:w-32 md:h-32 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-                style={{ backgroundColor: friend.themeColor }}
-              ></div>
+export default function FriendsBoard() {
+  return (
+    <main className={styles.board}>
+      <header className={styles.intro}>
+        <div>
+          <div className={styles.kicker}>FRIENDS <i /><span lang="ja">リンク集</span></div>
+          <h1>友链</h1>
+          <p>{friendsData.length ? '沿着这些链接，去朋友的站点走走。' : '这里收藏了我喜欢的网站，也欢迎来交换友链。'}</p>
+        </div>
+        <a className={styles.exchange} href="#exchange"><MailPlus size={17} strokeWidth={1.5} />交换友链</a>
+      </header>
 
-              <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-5 relative z-10 mb-2 md:mb-4">
+      {friendsData.length > 0 && <section aria-labelledby="friends-list">
+        <h2 id="friends-list">朋友们的站点</h2>
+        <div className={styles.friends}>{friendsData.map(friend => <FriendLink key={friend.id} friend={friend} />)}</div>
+      </section>}
 
-                <div className="w-10 h-10 md:w-16 md:h-16 rounded-full p-[2px] md:p-1 bg-gradient-to-tr from-indigo-500/50 to-purple-500/50 shadow-sm md:shadow-md group-hover:rotate-[360deg] transition-transform duration-1000 ease-in-out flex-shrink-0">
-                  <img src={friend.avatar} alt={friend.name} className="w-full h-full rounded-full object-cover bg-white" />
-                </div>
-
-                <div className="flex-1 overflow-hidden w-full">
-                  <h2 className="text-sm md:text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
-                    {friend.name}
-                  </h2>
-                  <div className="text-[9px] md:text-xs font-bold text-indigo-500/70 dark:text-indigo-400/70 tracking-widest uppercase mt-0.5 md:mt-1 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-                    访问站点 ↗
-                  </div>
-                </div>
+      <section aria-labelledby="inspiration">
+        <h2 id="inspiration">灵感收藏</h2>
+        <div className={styles.collection}>
+          {inspirations.map(item => (
+            <a key={item.url} href={item.url} target="_blank" rel="noopener noreferrer" className={styles.bookmark}>
+              <Image src={item.cover} alt="" width={720} height={300} loading="eager" />
+              <div>
+                <h3>{item.name}<ArrowUpRight size={20} /></h3>
+                <p>{item.description}</p>
               </div>
-
-              <p className="text-[10px] md:text-sm text-slate-700 dark:text-slate-300 font-serif leading-snug md:leading-relaxed line-clamp-2 md:line-clamp-3 relative z-10">
-                {friend.description}
-              </p>
             </a>
-          </motion.div>
-        ))}
-      </motion.div>
-      {friendsData.length === 0 && (
-        <div className="rounded-3xl border border-dashed border-slate-300/60 bg-white/30 p-10 text-center backdrop-blur-md dark:border-slate-600/50 dark:bg-slate-800/30">
-          <p className="font-semibold text-slate-700 dark:text-slate-200">等待遇见新的朋友</p>
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">友链还在整理中，之后会把喜欢的站点放在这里。</p>
+          ))}
         </div>
-      )}
+      </section>
 
-      {/* 申请友链引导区 */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="mt-14 md:mt-20 bg-white/40 dark:bg-slate-800/40 backdrop-blur-xl border border-white/50 dark:border-slate-700/50 rounded-2xl md:rounded-3xl p-5 md:p-8 max-w-3xl mx-auto text-center shadow-lg md:shadow-xl relative"
-      >
-        <h2 className="text-lg md:text-2xl font-black text-slate-900 dark:text-white mb-2 md:mb-4 tracking-wider">
-          交换友链
-        </h2>
-        <p className="text-xs md:text-base text-slate-600 dark:text-slate-400 font-serif mb-4 md:mb-6">
-          {commentsEnabled ? '欢迎交换友链！下方是本站资料，你可以在留言区留下自己的网站。' : '下方是本站的友链资料。申请入口将在联系方式和留言区完善后开放。'}
-        </p>
-
-        {/* 代码展示框 & 一键复制按钮 */}
-        <div className="relative bg-slate-100/60 dark:bg-slate-900/60 rounded-xl md:rounded-2xl p-4 md:p-5 text-left inline-block w-full max-w-md border border-slate-200/50 dark:border-slate-700/50 group overflow-hidden">
-          <pre className="font-mono text-[10px] md:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-all pr-8 md:pr-10">
-            {applyFormat}
-          </pre>
-
-          <button
-            onClick={handleCopy}
-            className="absolute top-2 right-2 md:top-3 md:right-3 p-1.5 md:p-2 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-indigo-500 hover:text-white dark:hover:bg-indigo-500 transition-all duration-300 shadow-sm backdrop-blur-sm"
-            title="一键复制"
-          >
-            {isCopied ? (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3.5 h-3.5 md:w-4 md:h-4 text-green-500">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-3.5 h-3.5 md:w-4 md:h-4 text-slate-500 hover:text-white">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-              </svg>
-            )}
-          </button>
+      <section id="exchange" aria-labelledby="exchange-title">
+        <h2 id="exchange-title">交换友链</h2>
+        <p>{commentsConfig.enabled
+          ? '留下站名、网址、头像和一句简介，我会去拜访。留言公开可见，请别写私人联系方式。'
+          : '留言板暂时关闭，仍可复制本站资料。'}</p>
+        <div className={styles.exchangeGrid}>
+          <Postcard />
+          {commentsConfig.enabled && <div id="comments-container" className={styles.comments}>
+            <CommentSection pageId="/friends" compact template={'名称：\n链接：\n头像：\n简介：'} />
+          </div>}
         </div>
-        <p role="status" className="mt-3 text-xs text-slate-500 dark:text-slate-400">{copyError || (isCopied ? '本站资料已复制。' : '')}</p>
-
-        {commentsEnabled && <div className="mt-6 md:mt-8">
-          <a
-            href="#comments-container"
-            className="inline-block px-6 py-2.5 md:px-8 md:py-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white rounded-full text-sm md:text-base font-bold tracking-widest transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-indigo-500/30"
-          >
-            前往留言区申请 👇
-          </a>
-        </div>}
-      </motion.div>
-
-      {/* 评论区 */}
-      <motion.div
-        id="comments-container"
-        className="mt-12 md:mt-16 scroll-mt-24 px-2 md:px-0"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-      >
-        <div className="flex items-center justify-center gap-2 md:gap-3 mb-4 md:mb-6">
-          <span className="w-8 md:w-12 h-[1px] bg-slate-300 dark:bg-slate-700"></span>
-          <h3 className="text-sm md:text-xl font-bold text-slate-800 dark:text-gray-200 tracking-widest uppercase">
-            终端留言板
-          </h3>
-          <span className="w-8 md:w-12 h-[1px] bg-slate-300 dark:bg-slate-700"></span>
-        </div>
-
-        {/* 渲染评论组件 */}
-        <Comments />
-      </motion.div>
-
-    </div>
+      </section>
+    </main>
   );
 }

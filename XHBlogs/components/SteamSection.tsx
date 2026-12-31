@@ -4,8 +4,6 @@ import profile from '../data/steam.json';
 // steamcommunity.com is not reachable from the Worker, so the profile, the recently
 // played games and the workshop items are snapshotted into data/steam.json by
 // `npm run sync:steam`.
-const STATE: Record<string, string> = { online: '在线', offline: '离线', busy: '忙碌', away: '离开', snooze: '打盹' };
-
 function hours(value: number): string {
   return value.toLocaleString('zh-CN');
 }
@@ -34,7 +32,7 @@ export default function SteamSection() {
             <b>
               {profile.name}
               <em>STEAM{profile.level ? ` · LV${profile.level}` : ''}</em>
-              <span className={`steam-state steam-state-${profile.state}`}>{STATE[profile.state] ?? profile.state}</span>
+              <time className="steam-state" dateTime={profile.updatedAt}>更新于 {profile.updatedAt.slice(0, 10)}</time>
             </b>
             <p>
               {cs2 ? `Counter-Strike 2 累计 ${hours(cs2.hours)} 小时` : '最近没有公开的游玩记录'}
@@ -45,7 +43,7 @@ export default function SteamSection() {
           <div className="steam-stats">
             <div><b>{hours(cs2?.hours ?? 0)}</b><span>CS2 小时</span></div>
             <div><b>{profile.workshop.length}</b><span>工坊作品</span></div>
-            <div><b>{hours(profile.recent.reduce((sum, game) => sum + game.hours, 0))}</b><span>近期时长</span></div>
+            <div><b>{hours(profile.recent.reduce((sum, game) => sum + game.hours, 0))}</b><span>展示游戏总时长</span></div>
           </div>
 
           <span className="steam-go">

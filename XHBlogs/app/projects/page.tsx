@@ -3,10 +3,9 @@ import PageTransition from '../../components/PageTransition';
 import ProjectsBoard from './ProjectsBoard';
 import TrendingBoard from '../../components/TrendingBoard';
 import { fetchTrending } from '../../lib/github-trending';
-import {siteConfig} from "@/siteConfig";
 
 export const metadata = {
-  title: "项目矩阵 | " + siteConfig.title,
+  title: "项目矩阵",
   description: "开源项目与代码仓库展示，附 GitHub 实时热门榜",
 };
 

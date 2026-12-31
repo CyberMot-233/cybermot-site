@@ -1,36 +1,38 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSitePreferences } from './SitePreferencesProvider';
 import { siteConfig } from '../siteConfig';
 import './anime-backdrop.css';
 type Mote = { x: number; y: number; size: number; speed: number; phase: number; depth: number };
 
-/** Stationary artwork with independently animated petals, light, fireflies and stars. */
-export default function AnimeBackdrop() {
-  const { scene, motion, backgroundMode, ready } = useSitePreferences();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationTimeRef = useRef(0);
+function subscribeVisibility(sync: () => void) {
+  document.addEventListener('visibilitychange', sync);
+  return () => document.removeEventListener('visibilitychange', sync);
+}
+
+function BackgroundVideo({ running, poster }: { running: boolean; poster: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [visible, setVisible] = useState(true);
-  const [limited, setLimited] = useState(true);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const running = ready && motion && !limited && visible;
-  const videoUrl = siteConfig.backgroundVideoUrl;
-  const useVideo = backgroundMode === 'video' && Boolean(videoUrl) && !videoFailed && !limited && ready;
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
-    const sync = () => { setLimited(media.matches || Boolean(connection?.saveData)); setVisible(!document.hidden); };
-    sync(); media.addEventListener('change', sync); connection?.addEventListener('change', sync); document.addEventListener('visibilitychange', sync);
-    return () => { media.removeEventListener('change', sync); connection?.removeEventListener('change', sync); document.removeEventListener('visibilitychange', sync); };
-  }, []);
-  useEffect(() => { setVideoFailed(false); setVideoReady(false); }, [videoUrl, backgroundMode]);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (running) video.play().catch(() => setVideoFailed(true)); else video.pause();
-  }, [running, useVideo, videoReady]);
+    if (!running) { video.pause(); return; }
+    let current = true;
+    video.play().then(() => { if (current) setReady(true); }).catch(() => { if (current) setReady(false); });
+    return () => { current = false; };
+  }, [running]);
+  return <video ref={videoRef} className={`anime-background-video${ready ? ' is-ready' : ''}`}
+    src={siteConfig.backgroundVideoUrl} poster={poster} muted loop playsInline preload="metadata" onError={() => setReady(false)} />;
+}
+
+/** Stationary artwork with independently animated petals, light, fireflies and stars. */
+export default function AnimeBackdrop() {
+  const { scene, motion, limited, backgroundMode, ready } = useSitePreferences();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animationTimeRef = useRef(0);
+  const visible = useSyncExternalStore(subscribeVisibility, () => !document.hidden, () => false);
+  const running = motion && visible;
+  const useVideo = ready && !limited && backgroundMode === 'video' && siteConfig.enableBackgroundVideo && Boolean(siteConfig.backgroundVideoUrl);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -94,7 +96,7 @@ export default function AnimeBackdrop() {
     };
     const resize = () => {
       width = window.innerWidth; height = window.innerHeight; mobile = width < 700;
-      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5, Math.sqrt(3_600_000 / (width * height)));
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); seed = 683;
       petals = Array.from({ length: mobile ? 22 : 42 }, mote); fireflies = Array.from({ length: mobile ? 24 : 45 }, mote); stars = Array.from({ length: mobile ? 45 : 100 }, mote); draw(elapsed);
     };
@@ -108,7 +110,7 @@ export default function AnimeBackdrop() {
   return <div className="anime-backdrop" data-scene={scene === 1 ? 'night' : 'day'} data-animation={running ? 'running' : 'paused'} data-mode={useVideo ? 'video' : 'effects'} aria-hidden="true">
     <div className="anime-still-image anime-image-day" style={{ backgroundImage: 'url(' + (siteConfig.videoPosterUrl || '/images/dream.webp') + ')' }} />
     <div className="anime-still-image anime-image-night" style={{ backgroundImage: 'url(' + (siteConfig.alternateBackgroundImage || '/images/evening.webp') + ')' }} />
-    {useVideo && <video ref={videoRef} className={'anime-background-video' + (videoReady ? ' is-ready' : '')} src={videoUrl} poster={scene ? siteConfig.alternateBackgroundImage : siteConfig.videoPosterUrl} muted loop playsInline preload="metadata" onCanPlay={() => setVideoReady(true)} onError={() => setVideoFailed(true)} />}
+    {useVideo && <BackgroundVideo running={running} poster={scene ? siteConfig.alternateBackgroundImage : siteConfig.videoPosterUrl} />}
     <div className="anime-readability-wash" /><canvas ref={canvasRef} className="anime-atmosphere" data-frame="0" /><div className="anime-horizon" />
   </div>;
 }

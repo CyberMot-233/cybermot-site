@@ -1,0 +1,127 @@
+.home { color: var(--cm-ink); }
+.chapters {
+  position: fixed;
+  left: 2.4vw;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+}
+.chapters button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 52px;
+  color: var(--cm-copy);
+  font: 400 10px var(--font-geist-mono);
+  letter-spacing: .06em;
+}
+.chapters i { width: 22px; height: 1px; background: currentColor; transform-origin: left; transform: scaleX(.48); opacity: .46; transition: transform 200ms var(--ease-out), opacity 160ms ease; }
+.chapters b { writing-mode: vertical-rl; font: 11px var(--cm-mincho); letter-spacing: .24em; opacity: 0; transition: opacity 180ms ease; }
+.chapters [aria-current] { color: var(--cm-accent); }
+.chapters [aria-current] i, .chapters [aria-current] b { transform: none; opacity: 1; }
+
+.home :global(.cm-section) { --cm-muted: var(--cm-copy); }
+.home :global(.section-topline) { font-size: 10px; letter-spacing: .15em; }
+.home :global(.section-kicker) { font-size: 13px; letter-spacing: .12em; }
+.home :global(.section-heading) h2 { font-family: var(--cm-mincho); font-weight: 600; letter-spacing: .1em; gap: 0; }
+.home :global(.section-heading) h2 > span { font-weight: inherit; color: var(--cm-accent); }
+.home :global(.text-link) { min-height: 44px; gap: 10px; font-size: 13px; letter-spacing: .09em; padding-bottom: 0; white-space: nowrap; }
+.home :is(:global(.universe-note), :global(.music-feature-text) p, :global(.connection-strip) p span,
+  :global(.more-links) a, :global(.bilibili-meta) p, :global(.steam-meta) p) {
+  font-size: 13px;
+  letter-spacing: .025em;
+}
+.home :is(:global(.journal-section), :global(.universe-section), :global(.destination-card),
+  :global(.music-feature), :global(.bilibili-board), :global(.steam-board), :global(.steam-workshop)) { border-radius: 3px; }
+.home :global(.destination-card) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  color: white;
+  padding: 18px;
+  border: 0;
+  transition: transform 220ms var(--ease-out);
+}
+.home :global(.destination-card) > img, .home :global(.destination-card)::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.home :global(.destination-card)::after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(0deg,#0a2239e8,#0d254c70 40%,transparent 85%);
+}
+.home :global(.destination-card) > span { display: flex; align-items: center; gap: 8px; font: 10px var(--font-geist-mono); letter-spacing: .12em; }
+.home :global(.destination-card) > span > i { width: 22px; height: 1px; background: #fffb; }
+.home :global(.destination-card) h3 { font: 600 20px/1.5 var(--cm-mincho); margin-top: 5px; letter-spacing: .1em; }
+.home :global(.destination-card) h3 svg { opacity: .9; }
+.home :global(.music-feature-top), .home :global(.music-feature-text) > span:first-child { font-size: 10px; }
+.home :global(.listen-button) { font-size: 13px; border-radius: 2px; min-height: 44px; }
+.home :global(.connection-strip) p { font-size: 16px; font-family: var(--cm-mincho); font-weight: 600; }
+.home :global(.connection-strip) p span { font-weight: 400; font-family: var(--font-geist-sans); }
+.home :global(.connection-strip) > a { font-size: 14px; gap: 9px; color: var(--cm-accent); min-height: 44px; }
+.home :global(.more-links) a { min-height: 44px; }
+.home :is(:global(.bilibili-board), :global(.steam-board), :global(.steam-workshop)) {
+  background: color-mix(in srgb, var(--cm-panel) 87%, transparent);
+}
+.home :is(:global(.bilibili-video-cover), :global(.steam-game-cover), :global(.steam-workshop-cover),
+  :global(.bilibili-go), :global(.steam-go), :global(.steam-avatar)) { border-radius: 3px; }
+.home :is(:global(.bilibili-video), :global(.steam-game), :global(.steam-workshop-item)) b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.home :is(:global(.steam-workshop-badges) > *, :global(.bilibili-video-cover) em,
+  :global(.bilibili-meta) em, :global(.steam-meta) em, :global(.steam-state)) { font-size: 10px; border-radius: 2px; }
+.home :is(:global(.bilibili-video-meta), :global(.steam-game-meta), :global(.steam-workshop-meta),
+  :global(.steam-workshop-head) span, :global(.bilibili-stats) span, :global(.steam-stats) span,
+  :global(.bilibili-go), :global(.steam-go)) { font-size: 12px; letter-spacing: .025em; }
+.home :global(.cm-footer) { flex-wrap: wrap; }
+.home :global(.cm-footer) > div:nth-child(2), .home :global(.cm-footer) > button { font-size: 11px; }
+.home :global(.cm-footer) > button { min-height: 44px; }
+.socials, .socials a { display: flex; align-items: center; }
+.socials { gap: 22px; }
+.socials a { gap: 7px; font-size: 12px; min-height: 44px; color: var(--cm-copy); transition: color 160ms ease; }
+.socials svg { width: 17px; height: 17px; }
+@media (max-width: 1140px) {
+  .chapters { display: none; }
+}
+@media (max-width: 760px) {
+  .home :global(.section-heading) h2 { font-size: clamp(21px, 6.6vw, 30px); letter-spacing: .04em; }
+  .home :global(.section-heading) h2 > sup { padding-left: 4px; font-size: 10px; }
+  .home :global(.text-link) { font-size: 12px; gap: 5px; }
+  .home :global(.section-kicker) { text-wrap: balance; }
+  .home :global(.section-topline) > span + span, .home :global(.universe-note) { display: none; }
+  .home :global(.destination-card) { padding: 13px; }
+  .home :global(.destination-card) h3 { font-size: 16px; }
+  .home :global(.destination-card) > span { font-size: 9px; gap: 5px; }
+  .home :global(.destination-card) > span > i { width: 12px; }
+  .home :global(.more-links) { gap: 0 22px; flex-wrap: wrap; }
+  .home :global(.more-links) a { font-size: 12px; }
+  .home :global(.bilibili-meta) b { flex-wrap: wrap; gap: 5px; }
+  .home :global(.steam-workshop-head) { flex-wrap: wrap; gap: 6px; }
+  .home :global(.cm-footer) > button { order: 1; }
+  .socials { order: 2; flex-wrap: wrap; gap: 14px; }
+}
+@media (max-width: 370px) {
+  .home :global(.section-kicker) { font-size: 12px; letter-spacing: .025em; }
+  .home :global(.more-links) { display: grid; grid-template-columns: 1fr 1fr; }
+  .home :global(.destination-card) { padding: 10px; }
+  .home :global(.destination-card) h3 { font-size: 15px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .socials a:hover, .chapters button:hover { color: var(--cm-accent); }
+  .chapters button:hover b { opacity: 1; }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .home :global(.destination-card):hover, .home :global(.music-feature):hover :global(.vinyl),
+  .home :is(:global(.bilibili-video), :global(.steam-game), :global(.steam-workshop-item)):hover img { transform: none; }
+}
+:global(html.motion-off) .home :is(:global(.destination-card):hover, :global(.music-feature):hover :global(.vinyl),
+  :global(.journal-card):hover, :global(.journal-card):hover :global(.post-cover) > img) { transform: none; }

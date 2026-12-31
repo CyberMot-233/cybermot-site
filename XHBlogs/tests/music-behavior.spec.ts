@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import { test, expect } from './fixtures';
 test('autoplay rejection resumes with a general page gesture and manual pause stays paused',async({page})=>{
  await page.addInitScript(()=>{const original=HTMLMediaElement.prototype.play;let blocked=true;HTMLMediaElement.prototype.play=function(){if(this.tagName==='AUDIO'&&blocked){blocked=false;return Promise.reject(new DOMException('Autoplay requires a user gesture','NotAllowedError'));}return original.call(this);};});
  await page.goto('/about');await expect(page.locator('[data-music-status]')).toHaveAttribute('data-music-status','blocked',{timeout:30000});await page.locator('h1').click();await expect.poll(()=>page.locator('audio').evaluate((a:HTMLAudioElement)=>!a.paused&&a.currentTime>.2),{timeout:30000}).toBe(true);await page.getByRole('button',{name:'暂停音乐',exact:true}).click();await page.locator('h1').click();expect(await page.locator('audio').evaluate((a:HTMLAudioElement)=>a.paused)).toBe(true);

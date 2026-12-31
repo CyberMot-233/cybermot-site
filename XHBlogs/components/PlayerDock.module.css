@@ -1,0 +1,48 @@
+.dock:global(.cm-audio) {
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  color: var(--cm-ink);
+  box-shadow: 0 6px 26px #234d8121, 0 2px 4px #263e6410;
+}
+.dock :global(.cm-audio-panel) {
+  max-height: calc(100dvh - 150px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dock :global(.cm-audio-panel-heading) button { width: 40px; height: 40px; border-radius: 50%; }
+.dock :global(.cm-audio-cover) { color: var(--cm-ink); background: #6ea7bb20; }
+.dock :global(.cm-audio-cover) img + svg { display: none; }
+.dock :global(.cm-audio-controls) button { width: 34px; height: 34px; }
+.dock :global(.cm-audio-controls) :global(.cm-audio-play) { background: #315f73; }
+.dock input[type=range] { accent-color: #315f73; height: 16px; }
+.dock :global(.cm-mini-progress) { position: absolute; bottom: 0; left: 0; }
+.dock.compact { width: 258px; border-radius: 30px; }
+.compact :global(.cm-audio-mini) { padding: 6px 10px 6px 6px; }
+.compact :global(.cm-audio-bottom), .compact :global(.cm-audio-controls) button:first-child { display: none; }
+.compact :global(.cm-audio-cover) { border-radius: 50%; width: 42px; height: 42px; }
+.compact :global(.cm-mini-progress) { display: none; }
+.compact[data-empty=true] { width: 50px; }
+.compact[data-empty=true] :global(.cm-audio-mini) { padding: 0; }
+.compact[data-empty=true] :global(.cm-audio-cover) { width: 48px; height: 48px; }
+.compact[data-empty=true] :is(:global(.cm-audio-info), :global(.cm-audio-controls)) { display: none; }
+@media (max-width: 1080px), (max-height: 740px) {
+  .dock:global(.cm-audio) {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .dock.compact { width: 50px; }
+  .compact :global(.cm-audio-mini) { padding: 0; }
+  .compact :global(.cm-audio-cover) { width: 48px; height: 48px; }
+  .compact :global(.cm-audio-cover) img + svg { display: block; }
+  .compact :is(:global(.cm-audio-info), :global(.cm-audio-controls), :global(.cm-audio-cover) img) { display: none; }
+  .compact[data-music-status=playing] :global(.cm-audio-cover) {
+    background: #315f73;
+    color: white;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock:not(.compact) { transform-origin: bottom right; animation: expand 190ms var(--ease-out); }
+}
+@keyframes expand {
+  from { transform: translateY(6px) scale(.97); opacity: .4; }
+}

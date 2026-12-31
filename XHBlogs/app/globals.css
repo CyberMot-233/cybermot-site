@@ -3,10 +3,30 @@
 /* 1. 声明暗黑模式变体 */
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --header-height: 78px;
+  --cm-copy: #415e6d;
+  --cm-panel: #f7fbfc;
+  --cm-mincho: 'Yu Mincho','Hiragino Mincho ProN','Noto Serif CJK SC','Songti SC','SimSun',serif;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+.dark {
+  --cm-copy: #c3dae3;
+  --cm-panel: #192f3c;
+}
+@media (max-width: 960px) { :root { --header-height: 66px; } }
+html.motion-off { scroll-behavior: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .page-entrance { animation: page-enter 240ms var(--ease-out); }
+}
+@keyframes page-enter {
+  from { opacity: .65; transform: translateY(7px); }
+}
+
 /* 2. 基础环境与性能优化 */
 @layer base {
   :root {
-    --font-serif: var(--font-serif), "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
+    --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", serif;
   }
 
   body {
